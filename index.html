@@ -194,7 +194,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         <button id="btnHistorialCajas" class="secondary" style="padding:6px 12px; font-size:11px;">&#128194; Historial</button>
         <button id="btnPapelera" class="secondary" style="padding:6px 12px; font-size:11px;">&#128465; Eliminados</button>
       </div>
-      <div style="font-family: var(--mono); font-size:12px; font-weight:bold; color:var(--accent); letter-spacing:.05em; background:var(--accent-soft); padding:2px 8px; border-radius:2px;">VERSI&Oacute;N 4.74</div>
+      <div style="font-family: var(--mono); font-size:12px; font-weight:bold; color:var(--accent); letter-spacing:.05em; background:var(--accent-soft); padding:2px 8px; border-radius:2px;">VERSI&Oacute;N 4.75</div>
     </div>
   </header>
 
@@ -2675,6 +2675,24 @@ async function construirWorkbook(incluirIngreso){
   const numCaja = cajaActiva || (ultimaCajaCerrada ? parseInt(ultimaCajaCerrada)+1 : '');
   await agregarHojaArqueoAlWorkbook(wb, numCaja, { ...efectivoData, banco: calcularSaldoActualBanco() }, registros, registrosMov, cajasCerradas);
 
+  // ExcelJS marca todas las alturas como fijas (customHeight): Excel ya no las autoajusta a la letra y el texto se corta.
+  // Se sube (nunca se baja) la altura de cada fila hasta lo que necesita su letra mas grande.
+  wb.worksheets.forEach(w=>{
+    const dflt = (w.properties && w.properties.defaultRowHeight) || 15;
+    w.eachRow({includeEmpty:false}, (row)=>{
+      let mx = 0;
+      row.eachCell({includeEmpty:false}, (cell)=>{
+        const v = cell.value;
+        if(v===null || v===undefined || v==='') return;
+        const sz = (cell.font && cell.font.size) || 11;
+        if(sz>mx) mx = sz;
+      });
+      if(!mx) return;
+      const need = Math.ceil(mx*1.42*4)/4;
+      const actual = row.height || dflt;
+      if(actual < need) row.height = need;
+    });
+  });
   // ExcelJS escribe dyDescent=55 por defecto, lo que hace que Excel achique las filas al abrir el archivo.
   // Se fija el valor estandar de Excel (0.35, igual al original) en todas las hojas.
   wb.worksheets.forEach(w=>{ w.properties.dyDescent = 0.35; });
