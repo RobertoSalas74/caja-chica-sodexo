@@ -194,7 +194,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         <button id="btnHistorialCajas" class="secondary" style="padding:6px 12px; font-size:11px;">&#128194; Historial</button>
         <button id="btnPapelera" class="secondary" style="padding:6px 12px; font-size:11px;">&#128465; Eliminados</button>
       </div>
-      <div style="font-family: var(--mono); font-size:12px; font-weight:bold; color:var(--accent); letter-spacing:.05em; background:var(--accent-soft); padding:2px 8px; border-radius:2px;">VERSI&Oacute;N 4.73</div>
+      <div style="font-family: var(--mono); font-size:12px; font-weight:bold; color:var(--accent); letter-spacing:.05em; background:var(--accent-soft); padding:2px 8px; border-radius:2px;">VERSI&Oacute;N 4.74</div>
     </div>
   </header>
 
@@ -638,6 +638,8 @@ const PERSONAS_DATA = {
 
 let registros = [];      // registros modo "factura" -> Reclasificacion
 let registrosMov = [];   // registros modo "movilidad" -> Gasto/Refact
+let diferidosFact = [];  // facturas diferidas a la caja siguiente (fuera de esta caja)
+let diferidosMov = [];   // vales de movilidad diferidos a la caja siguiente
 
 // ── Sistema de Abrir/Cerrar Caja con contador automático ──
 let cajaActiva = null;        // numero de la caja abierta actualmente (null = sin caja abierta)
@@ -683,7 +685,7 @@ async function cambiarTipoCajaActiva(nuevoTipo){
   actualizarBotonesTipoCaja();
   // Limpiar todo el estado en memoria antes de cargar el de la otra caja
   cajaActiva = null; cajaIdActual = null; ultimaCajaCerrada = null;
-  registros = []; registrosMov = []; movimientosBanco = []; saldoInicialBanco = 0; saldoInicialOrigen = null; cajasCerradas = [];
+  registros = []; registrosMov = []; diferidosFact = []; diferidosMov = []; movimientosBanco = []; saldoInicialBanco = 0; saldoInicialOrigen = null; cajasCerradas = [];
   fondoFijoActivo = 8000;
   fotoSaldoBanco = null; actualizarEstadoFotoSaldo();
   actualizarBadgeCaja();
@@ -794,7 +796,7 @@ document.getElementById('btnConfirmarAbrirCaja').addEventListener('click', async
   if(tipoAAbrir !== cajaTipoActiva){
     cajaTipoActiva = tipoAAbrir;
     actualizarBotonesTipoCaja();
-    registros = []; registrosMov = []; movimientosBanco = []; saldoInicialBanco = 0; saldoInicialOrigen = null; cajasCerradas = [];
+    registros = []; registrosMov = []; diferidosFact = []; diferidosMov = []; movimientosBanco = []; saldoInicialBanco = 0; saldoInicialOrigen = null; cajasCerradas = [];
     repoblarSelectsPersonas();
     if(typeof renderPersonasAdmin === 'function') renderPersonasAdmin();
   }
@@ -883,17 +885,32 @@ async function trasladarProvisionalesPendientes(cajaNuevaId, tipoCaja){
     if(eP) throw eP;
     const { data: rets, error: eR } = await supabaseClient.from('comprobantes').select('*').eq('caja_id', c.id).eq('retenida', true);
     if(eR) throw eR;
+    const { data: difs, error: eD } = await supabaseClient.from('comprobantes').select('*').eq('caja_id', c.id).eq('diferida', true);
+    if(eD) throw eD;
     const vistos = new Set();
-    for(const p of [...(provs||[]), ...(rets||[])]){
+    for(const p of [...(provs||[]), ...(rets||[]), ...(difs||[])]){
       if(vistos.has(p.id)) continue; vistos.add(p.id);
       if(p.rechazada) continue;
       if(p.tipo==='Vale Provisional' && p.liquidado) continue;
       const { data: ya, error: eY } = await supabaseClient.from('comprobantes').select('id').eq('origen_id', p.id);
       if(eY) throw eY;
       if(ya && ya.length) continue; // ya paso a otra caja
-      const { id, caja_id, created_at, rechazada, rechazada_a_caja, origen_caja_numero, origen_id, liquidado, fecha_liquidacion, ...resto } = p;
+      const { id, caja_id, created_at, rechazada, rechazada_a_caja, origen_caja_numero, origen_id, liquidado, fecha_liquidacion, diferida, ...resto } = p;
       const { error: eI } = await supabaseClient.from('comprobantes').insert({ ...resto, caja_id: cajaNuevaId, origen_caja_numero: String(c.numero), origen_id: p.id });
       if(eI) throw eI;
+      n++;
+    }
+    // vales de movilidad diferidos de la caja anterior
+    const { data: vdifs, error: eVD } = await supabaseClient.from('vales_movilidad').select('*').eq('caja_id', c.id).eq('diferida', true);
+    if(eVD) throw eVD;
+    for(const v of (vdifs||[])){
+      if(v.rechazada) continue;
+      const { data: yaV, error: eYV } = await supabaseClient.from('vales_movilidad').select('id').eq('origen_id', v.id);
+      if(eYV) throw eYV;
+      if(yaV && yaV.length) continue;
+      const { id, caja_id, created_at, rechazada, rechazada_a_caja, origen_caja_numero, origen_id, diferida, ...restoV } = v;
+      const { error: eIV } = await supabaseClient.from('vales_movilidad').insert({ ...restoV, caja_id: cajaNuevaId, origen_caja_numero: String(c.numero), origen_id: v.id });
+      if(eIV) throw eIV;
       n++;
     }
   }
@@ -946,6 +963,7 @@ btnCerrarCaja.addEventListener('click', async ()=>{
     cajaIdActual = null;
     registros = [];       // el detalle desaparece al cerrar (solo queda el resumen)
     registrosMov = [];
+    diferidosFact = []; diferidosMov = [];
     saldoInicialBanco = 0;  // Banco en Vivo se reinicia para la proxima caja
     saldoInicialOrigen = null;
     movimientosBanco = [];
@@ -1412,6 +1430,58 @@ function limpiarFormularioMovilidad(){
 }
 
 function renderTabla(){
+  renderTablaBase();
+  const wrap = document.getElementById('tableWrap');
+  if(!wrap || !filtroTablaModo) return;
+  const lista = filtroTablaModo==='factura' ? diferidosFact : diferidosMov;
+  if(!lista.length) return;
+  const total = lista.reduce((t,r)=>t+r.total,0);
+  const filas = lista.map((r,j)=>`<tr style="color:#795548;">
+      <td class="small">${r.fecha}</td><td>${hEsc(r.solicitante||'')}</td><td class="small">${hEsc(r.documento||'')}</td>
+      <td>${hEsc(r.descripcion||'')}</td><td class="num">${fmt(r.total)}</td>
+      <td><button class="del-btn" style="color:#2e7d32;" onclick="quitarDiferido('${filtroTablaModo}',${j})">&#8617; Devolver a esta caja</button></td></tr>`).join('');
+  wrap.insertAdjacentHTML('beforeend', `<div style="margin-top:14px; padding:10px; border:1px dashed #b26a00; border-radius:6px; background:#fff8e1;">
+    <b style="color:#b26a00;">&#9197; Diferidos a la caja siguiente (${lista.length}) &mdash; S/ ${fmt(total)}</b>
+    <div class="small" style="margin:4px 0 8px;">No cuentan en esta caja (ni en Arqueo, Reclasificaci&oacute;n o Planilla). Pasar&aacute;n solos al abrir la pr&oacute;xima caja.</div>
+    <table><thead><tr><th>Fecha</th><th>Solicitante</th><th>Doc.</th><th>Descripci&oacute;n</th><th>Total</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>`);
+}
+
+// Diferir: saca la factura/vale de ESTA caja (no cuenta en Arqueo, Reclasificacion ni Planilla) y pasa sola a la proxima caja al abrirla
+async function diferirRegistro(modo, i){
+  const lista = modo==='factura' ? registros : registrosMov;
+  const r = lista[i];
+  if(!r) return;
+  if(!confirm(`\u00bfDiferir a la caja siguiente?\n\n${r.descripcion||''} \u2014 ${fmt(r.total)}\n\nDeja de contar en esta caja y pasar\u00e1 sola a la pr\u00f3xima. Puedes devolverla cuando quieras.`)) return;
+  if(r.id){
+    const tabla = modo==='factura' ? 'comprobantes' : 'vales_movilidad';
+    const { data, error } = await supabaseClient.from(tabla).update({ diferida: true }).eq('id', r.id).select('id');
+    if(error || !data || data.length===0){ alert('No se pudo diferir en la base de datos' + (error ? ': ' + error.message : '') + '.\n\nNo se hizo ning\u00fan cambio.'); return; }
+  }
+  r.diferida = true;
+  lista.splice(i,1);
+  (modo==='factura' ? diferidosFact : diferidosMov).push(r);
+  renderTabla(); renderBancoEnVivo();
+  guardarEnArchivoConectado();
+}
+async function quitarDiferido(modo, j){
+  const lista = modo==='factura' ? diferidosFact : diferidosMov;
+  const r = lista[j];
+  if(!r) return;
+  if(r.id){
+    const tabla = modo==='factura' ? 'comprobantes' : 'vales_movilidad';
+    const { data, error } = await supabaseClient.from(tabla).update({ diferida: false }).eq('id', r.id).select('id');
+    if(error || !data || data.length===0){ alert('No se pudo devolver a esta caja' + (error ? ': ' + error.message : '') + '.\n\nNo se hizo ning\u00fan cambio.'); return; }
+  }
+  r.diferida = false;
+  lista.splice(j,1);
+  const destino = modo==='factura' ? registros : registrosMov;
+  destino.push(r);
+  destino.sort((a,b)=> String(a.fecha).localeCompare(String(b.fecha)));
+  renderTabla(); renderBancoEnVivo();
+  guardarEnArchivoConectado();
+}
+
+function renderTablaBase(){
   const wrap = document.getElementById('tableWrap');
   const count = document.getElementById('countTag');
   const totalRegistros = registros.length + registrosMov.length;
@@ -1437,7 +1507,7 @@ function renderTabla(){
         <td>${r.descripcion}${r.origenCaja ? ` <span class="badge" style="background:#e8eaf6; color:#3949ab;">de caja ${r.origenCaja}</span>` : ''}${r.retenida ? ` <span class="badge" style="background:#cfd8dc; color:#37474f;">&#9208; RETENIDA</span>` : ''}${pasoDosMeses(r) ? ` <span class="badge" style="background:#ffebee; color:#c62828;" title="El manual no acepta comprobantes con m\u00e1s de 2 meses desde su emisi\u00f3n">&#9888;&#65039; +2 meses</span>` : ''}${r.tipo==='Vale Provisional' ? (r.liquidado ? ` <span class="badge" style="background:var(--ok-soft); color:var(--ok);">&#9989; Pagado ${r.fechaLiquidacion||''}</span>` : ` <span class="badge" style="background:#fff3cd; color:#8a6d00;">&#9888;&#65039; Provisional</span>`) : ''}</td>
         <td class="small">${r.cuenta}</td>
         <td class="num">${fmt(r.total)}</td>
-        <td>${r.evidencia ? `<button class="del-btn" style="color:var(--ok);" onclick="verEvidencia('factura',${i})">&#128065; Ver</button>` : ''}${(!r.retenida && (r.tipo==='Gasto Sodexo'||r.tipo==='Refacturable')) ? `<button class="del-btn" style="color:#6a4fb0;" onclick="copiarMensajeFactura(${i},this)">&#128203; Copiar</button>` : ''}${r.tipo==='Vale Provisional' ? (r.liquidado ? `<button class="del-btn" style="color:#8a6d00;" onclick="desmarcarLiquidado(${i})">Desmarcar pagado</button>` : `<button class="del-btn" style="color:var(--ok);" onclick="marcarLiquidado(${i})">&#128176; Marcar como pagado</button>`) : ''}${r.tipo!=='Vale Provisional' ? (r.retenida ? `<button class="del-btn" style="color:#2e7d32;" onclick="alternarRetenida(${i})">&#9654; Liberar</button>` : `<button class="del-btn" style="color:#546e7a;" onclick="alternarRetenida(${i})">&#9208; Retener</button>`) : ''}<button class="del-btn" style="color:var(--accent2, #3a6ea5);" onclick="editarRegistro('factura',${i})">Editar</button><button class="del-btn" onclick="eliminarRegistro('factura',${i})">Eliminar</button></td>
+        <td>${r.evidencia ? `<button class="del-btn" style="color:var(--ok);" onclick="verEvidencia('factura',${i})">&#128065; Ver</button>` : ''}${(!r.retenida && (r.tipo==='Gasto Sodexo'||r.tipo==='Refacturable')) ? `<button class="del-btn" style="color:#6a4fb0;" onclick="copiarMensajeFactura(${i},this)">&#128203; Copiar</button>` : ''}${r.tipo==='Vale Provisional' ? (r.liquidado ? `<button class="del-btn" style="color:#8a6d00;" onclick="desmarcarLiquidado(${i})">Desmarcar pagado</button>` : `<button class="del-btn" style="color:var(--ok);" onclick="marcarLiquidado(${i})">&#128176; Marcar como pagado</button>`) : ''}${r.tipo!=='Vale Provisional' ? (r.retenida ? `<button class="del-btn" style="color:#2e7d32;" onclick="alternarRetenida(${i})">&#9654; Liberar</button>` : `<button class="del-btn" style="color:#546e7a;" onclick="alternarRetenida(${i})">&#9208; Retener</button>`) : ''}${(r.tipo!=='Vale Provisional' && !r.retenida) ? `<button class="del-btn" style="color:#b26a00;" title="Sacar de esta caja y pasarla a la siguiente" onclick="diferirRegistro('factura',${i})">&#9197; Diferir</button>` : ''}<button class="del-btn" style="color:var(--accent2, #3a6ea5);" onclick="editarRegistro('factura',${i})">Editar</button><button class="del-btn" onclick="eliminarRegistro('factura',${i})">Eliminar</button></td>
       </tr>
     `).join('');
     wrap.innerHTML = `
@@ -1462,7 +1532,7 @@ function renderTabla(){
         <td>${r.descripcion}${r.origenCaja ? ` <span class="badge" style="background:#e8eaf6; color:#3949ab;">de caja ${r.origenCaja}</span>` : ''}</td>
         <td class="small">${r.origenDestino}</td>
         <td class="num">${fmt(r.total)}</td>
-        <td>${r.evidencia ? `<button class="del-btn" style="color:var(--ok);" onclick="verEvidencia('movilidad',${i})">&#128065; Ver Vale</button>` : ''}${r.evidenciaExtra ? `<button class="del-btn" style="color:var(--ok);" onclick="verEvidencia('movilidad-extra',${i})">&#128065; Ver Comprobante</button>` : ''}<button class="del-btn" style="color:var(--accent2, #3a6ea5);" onclick="editarRegistro('movilidad',${i})">Editar</button><button class="del-btn" onclick="eliminarRegistro('movilidad',${i})">Eliminar</button></td>
+        <td>${r.evidencia ? `<button class="del-btn" style="color:var(--ok);" onclick="verEvidencia('movilidad',${i})">&#128065; Ver Vale</button>` : ''}${r.evidenciaExtra ? `<button class="del-btn" style="color:var(--ok);" onclick="verEvidencia('movilidad-extra',${i})">&#128065; Ver Comprobante</button>` : ''}<button class="del-btn" style="color:var(--accent2, #3a6ea5);" onclick="editarRegistro('movilidad',${i})">Editar</button><button class="del-btn" style="color:#b26a00;" title="Sacar de esta caja y pasarlo a la siguiente" onclick="diferirRegistro('movilidad',${i})">&#9197; Diferir</button><button class="del-btn" onclick="eliminarRegistro('movilidad',${i})">Eliminar</button></td>
       </tr>
     `).join('');
     wrap.innerHTML = `
@@ -1977,8 +2047,8 @@ async function verDetalleCajaCerrada(id){
   historialDetalle = { comp: rcomp.data||[], vales: rvales.data||[], banco: rbanco.data||[] };
   const { comp, vales, banco } = historialDetalle;
 
-  const totalComp = comp.filter(r=>r.tipo!=='Vale Provisional' && !r.retenida).reduce((s,r)=>s+(parseFloat(r.importe)||0),0); // sin provisionales ni retenidas (no se reembolsan)
-  const totalVales = vales.reduce((s,r)=>s+(parseFloat(r.importe)||0),0);
+  const totalComp = comp.filter(r=>r.tipo!=='Vale Provisional' && !r.retenida && !r.diferida).reduce((s,r)=>s+(parseFloat(r.importe)||0),0); // sin provisionales ni retenidas (no se reembolsan)
+  const totalVales = vales.filter(r=>!r.diferida).reduce((s,r)=>s+(parseFloat(r.importe)||0),0);
   modalTitulo.textContent = (c.tipo==='foods'?'FOODS':'MANTENIMIENTO') + ' \u2014 CAJA ' + c.numero + ' (cerrada)';
 
   const filasComp = comp.map((r,i)=>`<tr class="hist-row">
@@ -3308,16 +3378,18 @@ async function restaurarCajaDesdeSupabase(){
         evidencia: r.evidencia_url ? {dataUrl:r.evidencia_url, tipo:''} : null,
         liquidado: !!r.liquidado, fechaLiquidacion: r.fecha_liquidacion||null,
         origenCaja: r.origen_caja_numero||null,
-        retenida: !!r.retenida
+        retenida: !!r.retenida, diferida: !!r.diferida
       }));
+      if(comp){ diferidosFact = registros.filter(r=>r.diferida); registros = registros.filter(r=>!r.diferida); }
       if(vales) registrosMov = vales.map(r=>{
         const total = parseFloat(r.importe);
         return { id: r.id, fecha:r.fecha, dni:r.dni||'', solicitante:r.solicitante, tipo:r.tipo||'', descripcion:r.motivo||'',
           origenDestino:r.origen_destino||'', total, afecto: Math.min(total,AFECTO_LIMITE), inafecto: Math.max(0,total-AFECTO_LIMITE),
           fotoManual:null, evidencia: r.evidencia_url ? {dataUrl:r.evidencia_url, tipo:''} : null,
           evidenciaExtra: r.evidencia2_url ? {dataUrl:r.evidencia2_url, tipo:''} : null,
-          origenCaja: r.origen_caja_numero||null };
+          origenCaja: r.origen_caja_numero||null, diferida: !!r.diferida };
       });
+      if(vales){ diferidosMov = registrosMov.filter(r=>r.diferida); registrosMov = registrosMov.filter(r=>!r.diferida); }
       if(movBanco) movimientosBanco = movBanco.map(m=>({ id:m.id, fecha:m.fecha, tipo:m.tipo, descripcion:m.descripcion, monto:parseFloat(m.monto), evidencia: m.evidencia_url ? {dataUrl:m.evidencia_url, tipo:''} : null }));
 
       renderTabla();
@@ -3599,8 +3671,8 @@ async function registrarReembolso(i){
   if(err){ modalContenido.innerHTML = '<div style="padding:20px; font-family:Arial; color:#c00;">No se pudo cargar la caja: ' + rEsc(err.message) + '</div>'; return; }
   if(rcaja.data && rcaja.data.reembolsada){ modalContenido.innerHTML = '<div style="padding:20px; font-family:Arial;">Esta caja ya fue marcada como reembolsada.</div>'; return; }
   // Solo lo que form\u00f3 parte del monto pedido
-  const comp = (rc.data||[]).filter(r=> !r.rechazada && !r.retenida && r.tipo!=='Vale Provisional'); // los provisionales y las retenidas no forman parte de lo pedido
-  const vales = (rv.data||[]).filter(r=> !r.rechazada);
+  const comp = (rc.data||[]).filter(r=> !r.rechazada && !r.diferida && !r.retenida && r.tipo!=='Vale Provisional'); // los provisionales y las retenidas no forman parte de lo pedido
+  const vales = (rv.data||[]).filter(r=> !r.rechazada && !r.diferida);
   reembolsoCtx = { caja: c, comp, vales };
 
   const filasComp = comp.map((r,k)=>`<tr>
