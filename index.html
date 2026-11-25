@@ -194,7 +194,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         <button id="btnHistorialCajas" class="secondary" style="padding:6px 12px; font-size:11px;">&#128194; Historial</button>
         <button id="btnPapelera" class="secondary" style="padding:6px 12px; font-size:11px;">&#128465; Eliminados</button>
       </div>
-      <div style="font-family: var(--mono); font-size:12px; font-weight:bold; color:var(--accent); letter-spacing:.05em; background:var(--accent-soft); padding:2px 8px; border-radius:2px;">VERSI&Oacute;N 4.75</div>
+      <div style="font-family: var(--mono); font-size:12px; font-weight:bold; color:var(--accent); letter-spacing:.05em; background:var(--accent-soft); padding:2px 8px; border-radius:2px;">VERSI&Oacute;N 4.76</div>
     </div>
   </header>
 
@@ -2340,8 +2340,9 @@ function construirHojaMovilidad(wb, nombre, periodoTexto, filas){
   ws.getCell('J8').value = 'Inafecto'; ws.getCell('J8').font = tFont;
 
   ws.mergeCells('C9:C10'); ws.getCell('C9').value='Fecha'; ws.getCell('C9').font={name:'Arial',size:14};
-  ws.getCell('D9').value='DNI                            Carnet Extranjeria         N° Pasaporte';
+  ws.getCell('D9').value='DNI\nCarnet Extranjeria\nN° Pasaporte';
   ws.getCell('D9').font={name:'Arial',size:10};
+  ws.getCell('D9').alignment={wrapText:true,vertical:'middle',horizontal:'center'};
   ws.getCell('E9').value='Nombre del Trabajador'; ws.getCell('E9').font={name:'Arial',size:14};
   ws.getCell('F9').value='Concepto, Detalle, Descripcion'; ws.mergeCells('F9:F10');
   ws.getCell('F9').font={name:'Arial',size:14};
@@ -2358,7 +2359,7 @@ function construirHojaMovilidad(wb, nombre, periodoTexto, filas){
   ws.getCell('I10').value=49.2; ws.getCell('I10').numFmt=moneyFmt; ws.getCell('I10').font={name:'Arial',size:14,bold:true};
   ws.getCell('J10').value=49.2; ws.getCell('J10').numFmt=moneyFmt; ws.getCell('J10').font={name:'Arial',size:14,bold:true};
   ws.getCell('K10').value='Soles'; ws.getCell('K10').font={name:'Arial',size:14};
-  ws.getRow(9).height = 38; ws.getRow(10).height = 18;
+  ws.getRow(9).height = 42; ws.getRow(10).height = 22; [2,3,5,7,8].forEach(n=>{ ws.getRow(n).height = 21; });
 
   // Bordes del encabezado (C9:K10), gruesos como el archivo real
   for(let col=3; col<=11; col++){
@@ -2395,7 +2396,7 @@ function construirHojaMovilidad(wb, nombre, periodoTexto, filas){
         const imgId = wb.addImage({ base64: 'data:image/png;base64,' + datosPersona.firma, extension: 'png' });
         const EMU_POR_PX = 9525;
         // Tamano real de la celda H en pixeles: columna 31.63 unidades Excel (~226px), fila 84pt (~112px)
-        const celdaAnchoPx = 226, celdaAltoPx = 112, margenPx = 4;
+        const celdaAnchoPx = 226, celdaAltoPx = 112, margenPx = 10;
         const escala = Math.min((celdaAnchoPx-2*margenPx) / datosPersona.fw, (celdaAltoPx-2*margenPx) / datosPersona.fh);
         const anchoPx = Math.max(1, Math.round(datosPersona.fw * escala));
         const altoPx = Math.max(1, Math.round(datosPersona.fh * escala));
@@ -2414,6 +2415,7 @@ function construirHojaMovilidad(wb, nombre, periodoTexto, filas){
 
     for(let col=3; col<=11; col++){
       ws.getCell(row, col).font = { name:'Arial', size:10 };
+      ws.getCell(row, col).alignment = { vertical:'middle', horizontal: (col>=9?'right':(col===3?'center':'left')), wrapText: (col===5||col===6||col===7) };
     }
   });
 
