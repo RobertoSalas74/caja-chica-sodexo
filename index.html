@@ -194,7 +194,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         <button id="btnHistorialCajas" class="secondary" style="padding:6px 12px; font-size:11px;">&#128194; Historial</button>
         <button id="btnPapelera" class="secondary" style="padding:6px 12px; font-size:11px;">&#128465; Eliminados</button>
       </div>
-      <div style="font-family: var(--mono); font-size:12px; font-weight:bold; color:var(--accent); letter-spacing:.05em; background:var(--accent-soft); padding:2px 8px; border-radius:2px;">VERSI&Oacute;N 4.78</div>
+      <div style="font-family: var(--mono); font-size:12px; font-weight:bold; color:var(--accent); letter-spacing:.05em; background:var(--accent-soft); padding:2px 8px; border-radius:2px;">VERSI&Oacute;N 4.79</div>
     </div>
   </header>
 
@@ -647,12 +647,14 @@ const SERVICE_CAT_GRUPOS = ["A · Gestión y administración", "B · Seguridad y
 const SERVICE_CAT_ITEMS = [[0, "GENERAL MANAGEMENT ACTIVITIES"], [0, "FINANCIAL MANAGEMENT"], [0, "TRAINING"], [0, "TECHNOLOGY"], [0, "OPERATIONAL REPORTING"], [0, "MANAGEMENT AND SUPERVISION OF O&M ACTIVITIES"], [0, "LIFE CYCLE FACILITIES ASSET MANAGEMENT"], [0, "MAINTENANCE PLANNING AND SCHEDULING"], [0, "WARRANTY AND SERVICE CONTRACTS ADMINISTRATION"], [1, "OPERATE & MAINTAIN BUILDING CONTROL SYSTEMS"], [1, "MAINTAIN HAZARDOUS MATERIALS AND LIFE SAFETY SYSTEMS"], [1, "MAINTAIN CLOSED CIRCUIT TV SYSTEMS"], [1, "MAINTAIN CONTROL ROOM EQUIPMENT"], [1, "MAINTAIN INTRUDER / PERIMETER INTRUSION SECURITY DETECTION ALARM SYSTEM"], [1, "MAINTAIN SWIPE ACCESS AND ENTRY DEVICES AND SECURITY DOORS"], [2, "CORE UTILITIES - PLANT STEAM"], [2, "CORE UTILITIES - CHILLED WATER"], [2, "CORE UTILITIES - COMPRESSED AIR"], [2, "CORE UTILITIES - POTABLE WATER"], [2, "CORE UTILITIES - PURIFIED WATER"], [2, "CORE UTILITIES - ELECTRICAL GENERATION"], [2, "CENTRAL REFRIGERATION / HEAT TRANSFER"], [2, "DIESEL FUEL"], [2, "WASTEWATER TREATMENT & PH NEUTRALIZATION"], [2, "OTHER ANCILLARY SYSTEMS"], [3, "HVAC SYSTEMS"], [3, "REFRIGERATED EQUIPMENT"], [3, "HEPA FILTERS"], [3, "PROCESS GASSES"], [4, "BUILDING ELECTRICAL AND ELECTRONIC SYSTEMS - HIGH VOLTAGE"], [4, "BUILDING ELECTRICAL AND ELECTRONIC SYSTEMS - LOW VOLTAGE"], [4, "EMERGENCY POWER"], [4, "UNINTERRUPTED POWER SUPPLY"], [4, "SEASONAL LIGHTING AND DECORATIONS"], [4, "ELECTRIC VEHICLE CHARGING STATION"], [5, "BUILDING ENVELOPE"], [5, "BUILDING INTERIOR"], [5, "BUILDING PLUMBING"], [5, "MAINTAIN LOADING DOCKS AND ASSOCIATED EQUIPMENT"], [5, "RAILROAD MAINTENANCE"], [5, "BUILDING SIGNAGE & NAME PLACE SUPPORT"], [6, "ELEVATORS"], [6, "CAFETERIA EQUIPMENT"], [6, "AUTOMATIC DOORS"], [6, "RADIOS"], [6, "HOISTS, CRANES"], [6, "PRESSURE RELIEF VALVE TESTING (BOILERS + COMPRESSORS)"], [6, "POWERED INDUSTRIAL VEHICLES"], [6, "FLEET"], [7, "FURNITURE MANAGEMENT"], [7, "HELP DESK"], [7, "PROJECT MANAGEMENT AND EXECUTION"], [7, "DOCUMENTATION AND DRAWINGS"], [7, "EMERGENCY FIRST RESPONSE / CPR"], [8, "BUILDING JANITORIAL SERVICES"], [8, "CLEANING SUPPLIES AND CONSUMABLES"], [8, "CARPET AND UPHOLSTERY CARE"], [8, "WINDOW CLEANING"], [8, "GMP / REGULATED SPACE CLEANING"], [9, "LANDSCAPING MAINTENANCE"], [9, "ROADS, PAVEMENTS, AND OUTDOOR STRUCTURES"], [9, "SNOW AND ICE REMOVAL"], [9, "WILDLIFE MANAGEMENT"], [9, "PEST CONTROL"], [10, "RECEPTION SERVICES"], [10, "DINING SERVICES"], [10, "CATERING SERVICES"], [10, "VENDING MACHINE MANAGEMENT"], [10, "COFFEE & WATER SERVICES"], [10, "COMPANY STORE"], [10, "MAILROOM OPERATIONS & DISTRIBUTION"], [10, "SHIPPING AND RECEIVING"], [11, "SPACE PLANNING"], [11, "INTERIOR ART AND PLANTS"], [11, "MOVES, ADDS, AND CHANGES (\\\"MAC\\\") MANAGEMENT"], [11, "MOVES: EXECUTION"], [11, "CONFERENCE CENTER SERVICES"], [11, "OFFICE SERVICES CENTER AND CENTRALIZED PRINT"], [11, "DOCUMENT DESTRUCTION"], [12, "WASTE & RECYCLING REMOVAL PROGRAM"], [12, "HAZARDOUS WASTE PICKUP / SHIPMENT"], [12, "ONLINE WASTE TRACKING AND REPORTING"], [12, "WASTE-RELATED ENERGY MANAGEMENT OPPORTUNITIES"], [12, "LANDFILL SERVICES"], [13, "MEETING AND SPECIAL EVENT PLANNING"], [13, "MAINTAIN OFFICE EQUIPMENT"], [13, "MANAGE OFFICE SUPPLIES"], [13, "RECORDS MANAGEMENT"], [13, "FITNESS CENTER"], [13, "UNIFORMS AND LAUNDRY SERVICE"], [14, "EMPLOYEE TRANSPORTATION"], [14, "SHUTTLE TRANSPORTATION"], [14, "SITE TRANSPORTATION - MATERIAL, EQUIPMENT"]]; // [indiceGrupo, NOMBRE] segun el Catalogo de Actividades de Facility Management
 const SERVICE_CATS = ['5400398','NO TRIBUTARIO'].concat(SERVICE_CAT_ITEMS.map(x=>x[1]));
 // Palabras clave -> categoria sugerida (sin tildes, mayusculas). Solo sugiere; la eliges tu.
+// Respaldo: si la descripcion no da pista, se sugiere el Service Category habitual de la cuenta
+const SERVICE_CAT_POR_CUENTA = {'ATENCIONES AL PERSONAL':'BUILDING INTERIOR','SUMINISTRO DE FERRETERIA':'BUILDING INTERIOR','UTILES DE OFICINA':'BUILDING INTERIOR','BOTIQUIN':'BUILDING INTERIOR','SERVICIO LAVANDERIA':'BUILDING INTERIOR','VALES DE MOVILIDAD':'5400398'};
 const SERVICE_CAT_REGLAS = [
   [['EXTINTOR','SEÑALIZACION EMERGENCIA','BOTIQUIN'],'MAINTAIN HAZARDOUS MATERIALS AND LIFE SAFETY SYSTEMS'],
   [['VENTILADOR','AIRE ACONDICIONADO','CLIMATIZ','SPLIT','EXTRACTOR'],'HVAC SYSTEMS'],
-  [['PEGA','TANKE','TANGIT','PVC','TUBERIA','GASFITER','FONTAN','GRIFO','INODORO','LAVATORIO','DESAGUE','VALVULA DE AGUA','FLOTADOR'],'BUILDING PLUMBING'],
+  [['PEGA','TANKE','TANGIT','PVC','TUBERIA','TUBO','UNION UNIVERSAL','CODO','NIPLE','LLAVE DE PASO','REDUCCION','GASFITER','FONTAN','GRIFO','INODORO','LAVATORIO','DESAGUE','VALVULA DE AGUA','FLOTADOR','TEFLON','CINTA TEFLON','SIFON','URINARIO'],'BUILDING PLUMBING'],
   [['PUERTA','VENTANA','TECHO','VIDRIO','CERRADURA','BISAGRA','FACHADA','CALAMINA'],'BUILDING ENVELOPE'],
-  [['PINTURA','PISO','PARED','CIELO RASO','DRYWALL','MASILLA','BROCHA','RODILLO','ZOCALO'],'BUILDING INTERIOR'],
+  [['PINTURA','PISO','PARED','CIELO RASO','DRYWALL','MASILLA','BROCHA','RODILLO','ZOCALO','ANTIDESLIZANTE','AISLANTE','BANDEJA PARA PINTURA','ADORNO','DECORAC','LAVANDERIA','COMEDOR','OFICINA'],'BUILDING INTERIOR'],
   [['LIMPIEZA','ESCOBA','DETERGENTE','LEJIA','JABON','PAPEL HIGIENICO','TRAPEADOR','RECOGEDOR','BOLSA DE BASURA','DESINFECT'],'CLEANING SUPPLIES AND CONSUMABLES'],
   [['LUMINARIA','FOCO','LAMPARA','CABLE','INTERRUPTOR','TOMACORRIENTE','TABLERO','LED','FLUORESCENTE','ENCHUFE','TERMOMAGNETICA'],'BUILDING ELECTRICAL AND ELECTRONIC SYSTEMS - LOW VOLTAGE'],
   [['BATERIA UPS','UPS '],'UNINTERRUPTED POWER SUPPLY'],
@@ -1045,31 +1047,36 @@ async function cargarHistServiceCat(){
   }catch(e){ console.warn('Historial de Service Category no disponible:', e.message); }
   return histServiceCat;
 }
-async function sugerirServiceCat(desc){
+async function sugerirServiceCat(desc, cuenta){
   const D = sinTildes(desc).trim();
-  if(D.length<3) return null;
+  const porCuenta = SERVICE_CAT_POR_CUENTA[cuenta] ? { cat:SERVICE_CAT_POR_CUENTA[cuenta], fuente:'la cuenta contable (habitual)' } : null;
+  if(D.length<3) return porCuenta;
   const hist = (await cargarHistServiceCat()).concat(registros.filter(r=>r.serviceCat && r.serviceCat!=='NO TRIBUTARIO').map(r=>({d:sinTildes(r.descripcion), t:tokensDesc(r.descripcion), c:r.serviceCat})));
   const exacto = hist.filter(h=>h.d===D);
   if(exacto.length){ const cnt={}; exacto.forEach(h=>cnt[h.c]=(cnt[h.c]||0)+1); return { cat:Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0], fuente:'tu historial' }; }
   for(const [claves,cat] of SERVICE_CAT_REGLAS){ if(claves.some(k=>D.includes(k))) return { cat, fuente:'palabra clave' }; }
-  const tk = tokensDesc(desc); if(!tk.length) return null;
+  const tk = tokensDesc(desc); if(!tk.length) return porCuenta;
   const pts={}; hist.forEach(h=>{ const c = h.t.filter(w=>tk.includes(w)).length; if(c) pts[h.c]=(pts[h.c]||0)+c; });
   const mejor = Object.keys(pts).sort((a,b)=>pts[b]-pts[a])[0];
-  return mejor ? { cat:mejor, fuente:'descripciones parecidas' } : null;
+  return mejor ? { cat:mejor, fuente:'descripciones parecidas' } : porCuenta;
 }
 (function(){
   const dEl = document.getElementById('fDescripcion'), cEl = document.getElementById('fServiceCat'), hEl = document.getElementById('fServiceCatHint');
   let t = null;
+  const cuentaEl = document.getElementById('fCuenta');
   cEl.addEventListener('input', ()=>{ cEl.dataset.auto=''; hEl.style.display='none'; });
-  dEl.addEventListener('input', ()=>{
+  const lanzar = ()=>{
     clearTimeout(t);
     t = setTimeout(async ()=>{
       if(cEl.value && cEl.dataset.auto!=='1') return; // no pisa lo que elegiste tu
-      const sug = await sugerirServiceCat(dEl.value);
+      const sug = await sugerirServiceCat(dEl.value, cuentaEl.value);
       if(sug && SERVICE_CATS.includes(sug.cat)){ cEl.value = sug.cat; cEl.dataset.auto='1'; hEl.textContent = 'Sugerida segun '+sug.fuente+' \u2014 cambiala si no corresponde.'; hEl.style.display='block'; }
       else { if(cEl.dataset.auto==='1') cEl.value=''; cEl.dataset.auto=''; hEl.style.display='none'; }
     }, 400);
-  });
+  };
+  window.lanzarSugerenciaServiceCat = lanzar;
+  dEl.addEventListener('input', lanzar);
+  cuentaEl.addEventListener('change', lanzar);
 })();
 
 // ── Sugerencia de Cuenta contable (historial BD + historial 112-129 + palabras clave + tipo de gasto). Solo sugiere. ──
@@ -1109,7 +1116,7 @@ async function sugerirCuenta(desc, tipo){
     t = setTimeout(async ()=>{
       if(cEl.value && cEl.dataset.auto!=='1') return; // no pisa lo que elegiste tu
       const sug = await sugerirCuenta(dEl.value, tEl.value);
-      if(sug && CUENTAS.includes(sug.cat)){ cEl.value=sug.cat; cEl.dataset.auto='1'; hEl.textContent='Sugerida segun '+sug.fuente+' \u2014 cambiala si no corresponde.'; hEl.style.display='block'; }
+      if(sug && CUENTAS.includes(sug.cat)){ cEl.value=sug.cat; cEl.dataset.auto='1'; hEl.textContent='Sugerida segun '+sug.fuente+' \u2014 cambiala si no corresponde.'; hEl.style.display='block';  if(window.lanzarSugerenciaServiceCat) window.lanzarSugerenciaServiceCat(); }
       else { if(cEl.dataset.auto==='1') cEl.value=''; cEl.dataset.auto=''; hEl.style.display='none'; }
     }, 400);
   };
