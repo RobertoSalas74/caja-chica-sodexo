@@ -194,7 +194,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         <button id="btnHistorialCajas" class="secondary" style="padding:6px 12px; font-size:11px;">&#128194; Historial</button>
         <button id="btnPapelera" class="secondary" style="padding:6px 12px; font-size:11px;">&#128465; Eliminados</button>
       </div>
-      <div style="font-family: var(--mono); font-size:12px; font-weight:bold; color:var(--accent); letter-spacing:.05em; background:var(--accent-soft); padding:2px 8px; border-radius:2px;">VERSI&Oacute;N 4.76</div>
+      <div style="font-family: var(--mono); font-size:12px; font-weight:bold; color:var(--accent); letter-spacing:.05em; background:var(--accent-soft); padding:2px 8px; border-radius:2px;">VERSI&Oacute;N 4.77</div>
     </div>
   </header>
 
@@ -457,9 +457,9 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
       <div class="span2">
         <label for="fServiceCat">Service Category</label>
-        <select id="fServiceCat">
-          <option value="">&mdash; Selecciona &mdash;</option>
-        </select>
+        <input type="text" id="fServiceCat" list="dlServiceCat" autocomplete="off" placeholder="Escribe para buscar (ej. plumbing, hvac, interior)&hellip;" style="text-transform:uppercase;">
+        <datalist id="dlServiceCat"></datalist>
+        <div id="fServiceCatHint" class="small" style="margin-top:4px; color:var(--accent); display:none;"></div>
       </div>
     </div>
 
@@ -613,7 +613,32 @@ const CUENTAS = ['ATENCION AL PERSONAL','BOTIQUIN','CAPACITACION','COMBUSTIBLE',
   'SERVICIO DE LAVANDERIA','SUMINISTRO DE FERRETERIA','SUMINISTRO DE OFICINA',
   'SUMINISTROS DE FERRETERIA','UTILES DE OFICINA','VALE PROVICIONAL'];
 
-const SERVICE_CATS = ['5400398','BUILDING ENVELOPE','BUILDING INTERIOR','BUILDING PLUMPING','NO TRIBUTARIO'];
+const SERVICE_CAT_GRUPOS = ["A · Gestión y administración", "B · Seguridad y control del edificio", "C · Servicios críticos de planta", "D · Climatización, refrigeración y gases", "E · Sistemas eléctricos y energía", "F · Edificio e infraestructura", "G · Izaje, ascensores y vehículos", "H · Soporte, proyectos y emergencias", "I · Limpieza", "J · Exteriores, fauna y plagas", "K · Servicios al ocupante", "L · Espacios, mudanzas y oficina", "M · Residuos y reciclaje", "N · Eventos, oficina y personal", "O · Transporte"];
+const SERVICE_CAT_ITEMS = [[0, "GENERAL MANAGEMENT ACTIVITIES"], [0, "FINANCIAL MANAGEMENT"], [0, "TRAINING"], [0, "TECHNOLOGY"], [0, "OPERATIONAL REPORTING"], [0, "MANAGEMENT AND SUPERVISION OF O&M ACTIVITIES"], [0, "LIFE CYCLE FACILITIES ASSET MANAGEMENT"], [0, "MAINTENANCE PLANNING AND SCHEDULING"], [0, "WARRANTY AND SERVICE CONTRACTS ADMINISTRATION"], [1, "OPERATE & MAINTAIN BUILDING CONTROL SYSTEMS"], [1, "MAINTAIN HAZARDOUS MATERIALS AND LIFE SAFETY SYSTEMS"], [1, "MAINTAIN CLOSED CIRCUIT TV SYSTEMS"], [1, "MAINTAIN CONTROL ROOM EQUIPMENT"], [1, "MAINTAIN INTRUDER / PERIMETER INTRUSION SECURITY DETECTION ALARM SYSTEM"], [1, "MAINTAIN SWIPE ACCESS AND ENTRY DEVICES AND SECURITY DOORS"], [2, "CORE UTILITIES - PLANT STEAM"], [2, "CORE UTILITIES - CHILLED WATER"], [2, "CORE UTILITIES - COMPRESSED AIR"], [2, "CORE UTILITIES - POTABLE WATER"], [2, "CORE UTILITIES - PURIFIED WATER"], [2, "CORE UTILITIES - ELECTRICAL GENERATION"], [2, "CENTRAL REFRIGERATION / HEAT TRANSFER"], [2, "DIESEL FUEL"], [2, "WASTEWATER TREATMENT & PH NEUTRALIZATION"], [2, "OTHER ANCILLARY SYSTEMS"], [3, "HVAC SYSTEMS"], [3, "REFRIGERATED EQUIPMENT"], [3, "HEPA FILTERS"], [3, "PROCESS GASSES"], [4, "BUILDING ELECTRICAL AND ELECTRONIC SYSTEMS - HIGH VOLTAGE"], [4, "BUILDING ELECTRICAL AND ELECTRONIC SYSTEMS - LOW VOLTAGE"], [4, "EMERGENCY POWER"], [4, "UNINTERRUPTED POWER SUPPLY"], [4, "SEASONAL LIGHTING AND DECORATIONS"], [4, "ELECTRIC VEHICLE CHARGING STATION"], [5, "BUILDING ENVELOPE"], [5, "BUILDING INTERIOR"], [5, "BUILDING PLUMBING"], [5, "MAINTAIN LOADING DOCKS AND ASSOCIATED EQUIPMENT"], [5, "RAILROAD MAINTENANCE"], [5, "BUILDING SIGNAGE & NAME PLACE SUPPORT"], [6, "ELEVATORS"], [6, "CAFETERIA EQUIPMENT"], [6, "AUTOMATIC DOORS"], [6, "RADIOS"], [6, "HOISTS, CRANES"], [6, "PRESSURE RELIEF VALVE TESTING (BOILERS + COMPRESSORS)"], [6, "POWERED INDUSTRIAL VEHICLES"], [6, "FLEET"], [7, "FURNITURE MANAGEMENT"], [7, "HELP DESK"], [7, "PROJECT MANAGEMENT AND EXECUTION"], [7, "DOCUMENTATION AND DRAWINGS"], [7, "EMERGENCY FIRST RESPONSE / CPR"], [8, "BUILDING JANITORIAL SERVICES"], [8, "CLEANING SUPPLIES AND CONSUMABLES"], [8, "CARPET AND UPHOLSTERY CARE"], [8, "WINDOW CLEANING"], [8, "GMP / REGULATED SPACE CLEANING"], [9, "LANDSCAPING MAINTENANCE"], [9, "ROADS, PAVEMENTS, AND OUTDOOR STRUCTURES"], [9, "SNOW AND ICE REMOVAL"], [9, "WILDLIFE MANAGEMENT"], [9, "PEST CONTROL"], [10, "RECEPTION SERVICES"], [10, "DINING SERVICES"], [10, "CATERING SERVICES"], [10, "VENDING MACHINE MANAGEMENT"], [10, "COFFEE & WATER SERVICES"], [10, "COMPANY STORE"], [10, "MAILROOM OPERATIONS & DISTRIBUTION"], [10, "SHIPPING AND RECEIVING"], [11, "SPACE PLANNING"], [11, "INTERIOR ART AND PLANTS"], [11, "MOVES, ADDS, AND CHANGES (\\\"MAC\\\") MANAGEMENT"], [11, "MOVES: EXECUTION"], [11, "CONFERENCE CENTER SERVICES"], [11, "OFFICE SERVICES CENTER AND CENTRALIZED PRINT"], [11, "DOCUMENT DESTRUCTION"], [12, "WASTE & RECYCLING REMOVAL PROGRAM"], [12, "HAZARDOUS WASTE PICKUP / SHIPMENT"], [12, "ONLINE WASTE TRACKING AND REPORTING"], [12, "WASTE-RELATED ENERGY MANAGEMENT OPPORTUNITIES"], [12, "LANDFILL SERVICES"], [13, "MEETING AND SPECIAL EVENT PLANNING"], [13, "MAINTAIN OFFICE EQUIPMENT"], [13, "MANAGE OFFICE SUPPLIES"], [13, "RECORDS MANAGEMENT"], [13, "FITNESS CENTER"], [13, "UNIFORMS AND LAUNDRY SERVICE"], [14, "EMPLOYEE TRANSPORTATION"], [14, "SHUTTLE TRANSPORTATION"], [14, "SITE TRANSPORTATION - MATERIAL, EQUIPMENT"]]; // [indiceGrupo, NOMBRE] segun el Catalogo de Actividades de Facility Management
+const SERVICE_CATS = ['5400398','NO TRIBUTARIO'].concat(SERVICE_CAT_ITEMS.map(x=>x[1]));
+// Palabras clave -> categoria sugerida (sin tildes, mayusculas). Solo sugiere; la eliges tu.
+const SERVICE_CAT_REGLAS = [
+  [['EXTINTOR','SEÑALIZACION EMERGENCIA','BOTIQUIN'],'MAINTAIN HAZARDOUS MATERIALS AND LIFE SAFETY SYSTEMS'],
+  [['VENTILADOR','AIRE ACONDICIONADO','CLIMATIZ','SPLIT','EXTRACTOR'],'HVAC SYSTEMS'],
+  [['PEGA','TANKE','TANGIT','PVC','TUBERIA','GASFITER','FONTAN','GRIFO','INODORO','LAVATORIO','DESAGUE','VALVULA DE AGUA','FLOTADOR'],'BUILDING PLUMBING'],
+  [['PUERTA','VENTANA','TECHO','VIDRIO','CERRADURA','BISAGRA','FACHADA','CALAMINA'],'BUILDING ENVELOPE'],
+  [['PINTURA','PISO','PARED','CIELO RASO','DRYWALL','MASILLA','BROCHA','RODILLO','ZOCALO'],'BUILDING INTERIOR'],
+  [['LIMPIEZA','ESCOBA','DETERGENTE','LEJIA','JABON','PAPEL HIGIENICO','TRAPEADOR','RECOGEDOR','BOLSA DE BASURA','DESINFECT'],'CLEANING SUPPLIES AND CONSUMABLES'],
+  [['LUMINARIA','FOCO','LAMPARA','CABLE','INTERRUPTOR','TOMACORRIENTE','TABLERO','LED','FLUORESCENTE','ENCHUFE','TERMOMAGNETICA'],'BUILDING ELECTRICAL AND ELECTRONIC SYSTEMS - LOW VOLTAGE'],
+  [['BATERIA UPS','UPS '],'UNINTERRUPTED POWER SUPPLY'],
+  [['CAMARA','DVR'],'MAINTAIN CLOSED CIRCUIT TV SYSTEMS'],
+  [['OXIGENO','NITROGENO','ACETILENO','ARGON'],'PROCESS GASSES'],
+  [['TONER','TINTA','PAPEL BOND','UTILES','LAPICERO','FOLDER','ARCHIVADOR','GRAPAS','CINTA SCOTCH'],'MANAGE OFFICE SUPPLIES'],
+  [['SILLA','ESCRITORIO','MUEBLE','ESTANTE','MESA '],'FURNITURE MANAGEMENT'],
+  [['RADIO','WALKIE'],'RADIOS'],
+  [['FUMIGA','PLAGA','ROEDOR','DESRATIZ'],'PEST CONTROL'],
+  [['JARDIN','CESPED','PODA','MACETA'],'LANDSCAPING MAINTENANCE'],
+  [['UNIFORME','LAVANDERIA'],'UNIFORMS AND LAUNDRY SERVICE'],
+  [['CAFE','AGUA DE MESA','BIDON'],'COFFEE & WATER SERVICES'],
+  [['PANETON','DESPEDIDA','COMPARTIR','REFRIGERIO','CANASTA','NAVIDE'],'MEETING AND SPECIAL EVENT PLANNING'],
+  [['MONTACARGA','APILADOR'],'POWERED INDUSTRIAL VEHICLES'],
+  [['COMPRESOR','AIRE COMPRIMIDO'],'CORE UTILITIES - COMPRESSED AIR']
+];
 
 const AFECTO_LIMITE = 49.20;
 
@@ -977,6 +1002,46 @@ btnCerrarCaja.addEventListener('click', async ()=>{
 
 actualizarBadgeCaja();
 
+// ── Sugerencia de Service Category a partir de la Descripcion (historial + palabras clave). Solo sugiere. ──
+let histServiceCat = null;
+const sinTildes = t => String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
+const tokensDesc = t => sinTildes(t).split(/[^A-Z0-9]+/).filter(w=>w.length>=4);
+async function cargarHistServiceCat(){
+  if(histServiceCat) return histServiceCat;
+  histServiceCat = [];
+  try{
+    const { data } = await supabaseClient.from('comprobantes').select('descripcion,service_cat').not('service_cat','is',null).neq('service_cat','').limit(3000);
+    (data||[]).forEach(x=>{ if(x.service_cat && x.service_cat!=='NO TRIBUTARIO') histServiceCat.push({d:sinTildes(x.descripcion), t:tokensDesc(x.descripcion), c:x.service_cat}); });
+  }catch(e){ console.warn('Historial de Service Category no disponible:', e.message); }
+  return histServiceCat;
+}
+async function sugerirServiceCat(desc){
+  const D = sinTildes(desc).trim();
+  if(D.length<3) return null;
+  const hist = (await cargarHistServiceCat()).concat(registros.filter(r=>r.serviceCat && r.serviceCat!=='NO TRIBUTARIO').map(r=>({d:sinTildes(r.descripcion), t:tokensDesc(r.descripcion), c:r.serviceCat})));
+  const exacto = hist.filter(h=>h.d===D);
+  if(exacto.length){ const cnt={}; exacto.forEach(h=>cnt[h.c]=(cnt[h.c]||0)+1); return { cat:Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0], fuente:'tu historial' }; }
+  for(const [claves,cat] of SERVICE_CAT_REGLAS){ if(claves.some(k=>D.includes(k))) return { cat, fuente:'palabra clave' }; }
+  const tk = tokensDesc(desc); if(!tk.length) return null;
+  const pts={}; hist.forEach(h=>{ const c = h.t.filter(w=>tk.includes(w)).length; if(c) pts[h.c]=(pts[h.c]||0)+c; });
+  const mejor = Object.keys(pts).sort((a,b)=>pts[b]-pts[a])[0];
+  return mejor ? { cat:mejor, fuente:'descripciones parecidas' } : null;
+}
+(function(){
+  const dEl = document.getElementById('fDescripcion'), cEl = document.getElementById('fServiceCat'), hEl = document.getElementById('fServiceCatHint');
+  let t = null;
+  cEl.addEventListener('input', ()=>{ cEl.dataset.auto=''; hEl.style.display='none'; });
+  dEl.addEventListener('input', ()=>{
+    clearTimeout(t);
+    t = setTimeout(async ()=>{
+      if(cEl.value && cEl.dataset.auto!=='1') return; // no pisa lo que elegiste tu
+      const sug = await sugerirServiceCat(dEl.value);
+      if(sug && SERVICE_CATS.includes(sug.cat)){ cEl.value = sug.cat; cEl.dataset.auto='1'; hEl.textContent = 'Sugerida segun '+sug.fuente+' \u2014 cambiala si no corresponde.'; hEl.style.display='block'; }
+      else { if(cEl.dataset.auto==='1') cEl.value=''; cEl.dataset.auto=''; hEl.style.display='none'; }
+    }, 400);
+  });
+})();
+
 function poblarSelect(id, opciones){
   const sel = document.getElementById(id);
   opciones.forEach(o=>{
@@ -1006,7 +1071,10 @@ function repoblarSelectsPersonas(){
 }
 poblarSelect('fSolicitante', SOLICITANTES);
 poblarSelect('fCuenta', CUENTAS);
-poblarSelect('fServiceCat', SERVICE_CATS);
+(function(){ const dl = document.getElementById('dlServiceCat');
+  ['5400398','NO TRIBUTARIO'].forEach(v=>{ const o=document.createElement('option'); o.value=v; o.label = v==='NO TRIBUTARIO'?'Documento no tributario':'Codigo'; dl.appendChild(o); });
+  SERVICE_CAT_ITEMS.forEach(([g,n])=>{ const o=document.createElement('option'); o.value=n; o.label=SERVICE_CAT_GRUPOS[g]; dl.appendChild(o); });
+})();
 poblarSelect('mSolicitante', SOLICITANTES);
 {
   const optNuevo = document.createElement('option');
@@ -1313,10 +1381,14 @@ document.getElementById('btnAgregarFactura').addEventListener('click', async ()=
   const caja = get('fCaja'), fecha = get('fFecha'), solicitante = get('fSolicitante'),
         documento = get('fDocumento'), descripcion = get('fDescripcion').toUpperCase(),
         cantidad = parseFloat(get('fCantidad'))||0, precio = parseFloat(get('fPrecio'))||0,
-        tipo = get('fTipo'), cuenta = get('fCuenta'), serviceCat = get('fServiceCat');
+        tipo = get('fTipo'), cuenta = get('fCuenta'), serviceCat = get('fServiceCat').toUpperCase();
   // Si dejas "Detalle" vacio, se usa la Descripcion automaticamente (nunca debe quedar en blanco en Reclasificacion)
   const detalle = (get('fDetalle').toUpperCase()) || descripcion;
 
+  if(serviceCat && !SERVICE_CATS.includes(serviceCat.toUpperCase())){
+    showAlert(alertBoxFactura, 'La Service Category no esta en la lista. Elige una de las sugerencias o borra el campo.');
+    return;
+  }
   if(!fecha || !solicitante || !descripcion || !precio || !tipo || !cuenta){
     showAlert(alertBoxFactura, 'Completa al menos: Fecha, Solicitante, Descripci\u00f3n, Precio, Tipo de gasto y Cuenta contable.');
     return;
@@ -1351,7 +1423,7 @@ function limpiarFormularioFactura(){
   document.getElementById('fSolicitante').value='';
   document.getElementById('fTipo').value='';
   document.getElementById('fCuenta').value='';
-  document.getElementById('fServiceCat').value='';
+  document.getElementById('fServiceCat').value=''; document.getElementById('fServiceCat').dataset.auto=''; document.getElementById('fServiceCatHint').style.display='none';
   document.getElementById('fCantidad').value=1;
   recalcularFactura();
 }
@@ -1576,10 +1648,7 @@ function editarRegistro(modo, i){
           <option value="">&mdash; Selecciona &mdash;</option>
           ${CUENTAS.map(c=>`<option ${c===r.cuenta?'selected':''}>${c}</option>`).join('')}
         </select></div>
-        <div style="${bC}"><label>Service Category</label><br><select id="editServiceCat" style="width:100%; padding:8px;">
-          <option value="">&mdash; Selecciona &mdash;</option>
-          ${SERVICE_CATS.map(sc=>`<option ${sc===r.serviceCat?'selected':''}>${sc}</option>`).join('')}
-        </select></div>
+        <div style="${bC}"><label>Service Category</label><br><input type="text" id="editServiceCat" list="dlServiceCat" autocomplete="off" value="${(r.serviceCat||'').replace(/"/g,'&quot;')}" placeholder="Escribe para buscar&hellip;" style="width:100%; padding:8px; text-transform:uppercase;"></div>
         <div style="${bC}background:var(--accent-soft); border:1px solid var(--accent); border-radius:4px; padding:10px;">
           <label>${r.evidencia?'Reemplazar':'Adjuntar'} foto del documento</label><br>
           <input type="file" id="editArchivoFactura" accept="image/*,application/pdf" style="margin-top:6px;">
@@ -1691,7 +1760,7 @@ function editarRegistro(modo, i){
         r.precio = parseFloat(document.getElementById('editPrecio').value)||0;
         r.tipo = document.getElementById('editTipo').value;
         r.cuenta = document.getElementById('editCuenta').value;
-        r.serviceCat = document.getElementById('editServiceCat').value;
+        r.serviceCat = document.getElementById('editServiceCat').value.trim().toUpperCase();
         r.total = r.cantidad * r.precio;
         r.sinIgv = r.total/1.18;
         const updFactura = {
