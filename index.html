@@ -194,7 +194,7 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
         <button id="btnHistorialCajas" class="secondary" style="padding:6px 12px; font-size:11px;">&#128194; Historial</button>
         <button id="btnPapelera" class="secondary" style="padding:6px 12px; font-size:11px;">&#128465; Eliminados</button>
       </div>
-      <div style="font-family: var(--mono); font-size:12px; font-weight:bold; color:var(--accent); letter-spacing:.05em; background:var(--accent-soft); padding:2px 8px; border-radius:2px;">VERSI&Oacute;N 4.79</div>
+      <div style="font-family: var(--mono); font-size:12px; font-weight:bold; color:var(--accent); letter-spacing:.05em; background:var(--accent-soft); padding:2px 8px; border-radius:2px;">VERSI&Oacute;N 4.80</div>
     </div>
   </header>
 
@@ -2123,7 +2123,7 @@ function verEvidencia(modo, i){
   const r = modoBase==='factura' ? registros[i] : modoBase==='banco' ? movimientosBanco[i] : registrosMov[i];
   const evid = esExtra ? (r && r.evidenciaExtra) : (r && r.evidencia);
   if(!r || !evid) return;
-  const esPdf = (evid.tipo||'').includes('pdf');
+  const esPdf = (evid.tipo||'').includes('pdf') || /\.pdf(\?|$)/i.test(evid.dataUrl||'') || (evid.dataUrl||'').indexOf('data:application/pdf')===0; // al recargar de la BD el tipo viene vacio: se detecta por la URL
   const html = esPdf
     ? `<iframe src="${evid.dataUrl}" style="width:100%; height:75vh; border:none;"></iframe>`
     : `
